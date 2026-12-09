@@ -1,0 +1,15 @@
+- name: Install git
+  ansible.builtin.package:
+    name: git
+    state: present
+  become: true
+- name: Configure git user name
+  community.general.git_config:
+    name: user.name
+    scope: global
+    value: "{{ lookup('ini', 'name section=user file=' ~ role_path ~ '/files/gitconfig') }}"
+- name: Configure git user email
+  community.general.git_config:
+    name: user.email
+    scope: global
+    value: "{{ lookup('ini', 'email section=user file=' ~ role_path ~ '/files/gitconfig') }}"

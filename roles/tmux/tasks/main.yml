@@ -1,6 +1,7 @@
 - name: Check for and/or install tmux
-  community.general.pacman:
+  ansible.builtin.package:
     name: tmux
+    state: present
   become: true
 - name: Create tmux folder
   ansible.builtin.file:

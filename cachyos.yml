@@ -3,9 +3,10 @@
   roles:
     - tmux
     - lazyvim
+    - git
   tasks:
     - name: Install additional packages
-      community.general.pacman:
+      ansible.builtin.package:
         name:
           - firefox
           - 7zip
@@ -15,6 +16,7 @@
           - bitwarden
           - nextcloud-client
           - opencode
+        state: present
       become: true
     - name: Set hyprland keyboard layout
       ansible.builtin.blockinfile:

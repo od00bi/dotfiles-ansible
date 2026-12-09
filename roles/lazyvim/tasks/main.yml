@@ -1,9 +1,10 @@
 - name: Install neovim
-  community.general.pacman:
-    name: 
+  ansible.builtin.package:
+    name:
       - neovim
       - lazygit
       - yarn
+    state: present
   become: true
 - name: Check for current lazyvim
   ansible.builtin.stat:
