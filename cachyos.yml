@@ -19,6 +19,10 @@
           - nmap
         state: present
       become: true
+    - name: Disable CachyOS Hello autostart
+      ansible.builtin.file:
+        path: "~/.config/autostart/cachyos-hello.desktop"
+        state: absent
     - name: Set hyprland keyboard layout
       ansible.builtin.blockinfile:
         path: "~/.config/hypr/config/inputs.lua"
