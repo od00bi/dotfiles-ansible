@@ -20,7 +20,7 @@
         path: "~/.config/qterminal.org/qterminal.ini"
         section: General
         option: fontSize
-        value: 12
+        value: 14
     - name: Disable screensaver
       community.general.xfconf:
         channel: "xfce4-screensaver"
