@@ -15,6 +15,12 @@
         property: "/Default/XkbDisable"
         value_type: "bool"
         value: "false"
+    - name: Update fontsize for qterminal
+      community.general.ini_file:
+        path: "~/.config/qterminal.org/qterminal.ini"
+        section: General
+        option: fontSize
+        value: 12
     - name: Disable screensaver
       community.general.xfconf:
         channel: "xfce4-screensaver"
@@ -32,11 +38,6 @@
         name: kali
         password: "$6$fiUiFERcNMZLn7Ze$HtW5rCVTG8jpIE5jNzNrCPhW3EVDDZ49A/FF7kB6wh9Z.paxv7nivgOQJ8CstmlI1zGmNEFtFcbpeaSx2szAE0"
       become: true
-    - name: Set qterminal font size
-      ansible.builtin.lineinfile:
-        path: ~/.config/qterminal.org/qterminal.ini
-        regexp: '^fontSize='
-        line: fontSize=12
     - name: Ensure EDITOR is vim
       ansible.builtin.lineinfile:
         path: ~/.zshrc
