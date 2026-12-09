@@ -16,6 +16,7 @@
           - bitwarden
           - nextcloud-client
           - opencode
+          - nmap
         state: present
       become: true
     - name: Set hyprland keyboard layout
