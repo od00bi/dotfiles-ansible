@@ -1,0 +1,91 @@
+- name: Kali postsetup
+  hosts: localhost
+  roles:
+    - tmux
+  tasks:
+    - name: Change keyboard layout
+      community.general.xfconf:
+        channel: "keyboard-layout"
+        property: "/Default/XkbLayout"
+        value_type: "string"
+        value: "se"
+    - name: Disable system-default for keyboard-layout
+      community.general.xfconf:
+        channel: "keyboard-layout"
+        property: "/Default/XkbDisable"
+        value_type: "bool"
+        value: "false"
+    - name: Disable screensaver
+      community.general.xfconf:
+        channel: "xfce4-screensaver"
+        property: "/saver/enabled"
+        value_type: "bool"
+        value: "false"
+    - name: Update & Upgrade
+      ansible.builtin.apt:
+        name: "*"
+        state: latest
+        update_cache: yes
+      become: true
+    - name: Set new password
+      ansible.builtin.user:
+        name: kali
+        password: "$6$fiUiFERcNMZLn7Ze$HtW5rCVTG8jpIE5jNzNrCPhW3EVDDZ49A/FF7kB6wh9Z.paxv7nivgOQJ8CstmlI1zGmNEFtFcbpeaSx2szAE0"
+      become: true
+    - name: Set qterminal font size
+      ansible.builtin.lineinfile:
+        path: ~/.config/qterminal.org/qterminal.ini
+        regexp: '^fontSize='
+        line: fontSize=12
+    - name: Ensure EDITOR is vim
+      ansible.builtin.lineinfile:
+        path: ~/.zshrc
+        regexp: '^export EDITOR='
+        line: 'export EDITOR=vim'
+    - name: Add a bogus git user configuration
+      ansible.builtin.copy:
+        dest: ~/.gitconfig
+        content: |
+          [user]
+              name = noone
+              email = no@one
+    - name: Install packages
+      ansible.builtin.apt:
+        name:
+          - sshpass
+          - podman
+          - podman-compose
+          - bloodyad
+          - plaso
+          - sliver
+          - rubeus
+          - powersploit
+          - coercer
+          - krbrelayx
+        state: present
+      become: true
+    - name: Download Bloodhound CE CLI
+      ansible.builtin.get_url:
+        url: https://github.com/SpecterOps/bloodhound-cli/releases/latest/download/bloodhound-cli-linux-amd64.tar.gz
+        dest: ~/bloodhound-cli-linux-amd64.tar.gz
+      register: downloaded
+    - name: Unpack Bloodhound
+      ansible.builtin.unarchive:
+        src: ~/bloodhound-cli-linux-amd64.tar.gz
+        dest: ~/
+        remote_src: true
+      when: downloaded.changed == True
+    - name: Create folder for git repos
+      ansible.builtin.file:
+        name: "~/repos"
+        state: "directory"
+    - name: Clone git repositories
+      ansible.builtin.git:
+        repo: "{{ item.repo }}"
+        dest: "~/repos/{{ item.name }}"
+      loop:
+        - {name: pywhisker, repo: "https://github.com/ShutdownRepo/pywhisker.git"}
+        - {name: PKINITtools, repo: "https://github.com/dirkjanm/PKINITtools.git"}
+        - {name: net-creds, repo: "https://github.com/DanMcInerney/net-creds.git"}
+        - {name: ntlm_theft, repo: "https://github.com/Greenwolf/ntlm_theft"}
+        - {name: ntlmrecon, repo: "https://github.com/pwnfoo/ntlmrecon"}
