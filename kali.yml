@@ -90,3 +90,4 @@
         - {name: net-creds, repo: "https://github.com/DanMcInerney/net-creds.git"}
         - {name: ntlm_theft, repo: "https://github.com/Greenwolf/ntlm_theft"}
         - {name: ntlmrecon, repo: "https://github.com/pwnfoo/ntlmrecon"}
+        - {name: PetitPotam, repo: "https://github.com/topotam/PetitPotam.git"}
