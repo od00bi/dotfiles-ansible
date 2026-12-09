@@ -20,7 +20,7 @@ Ansible playbooks for setting up my machines. Not really dotfiles anymore, more 
 ### 1. Manual: download and import the image
 
 - [Download](https://www.kali.org/get-kali/#kali-virtual-machines)
-- Extract and **Open** "vbox-file" in virtualbox
+- Extract and **Open** ".vbox"-file in virtualbox
 
 ### 2. Host: configure VirtualBox
 
