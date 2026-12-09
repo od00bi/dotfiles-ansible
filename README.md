@@ -12,8 +12,11 @@ Ansible playbooks for setting up my machines. Not really dotfiles anymore, more 
 
 ## CachyOS manual configurations
 
-- monitors.lua, variables.lua
-- ref hyprland docs
+- [hyprland docs monitor](https://wiki.hypr.land/configuring/core/monitors/)
+
+Adjust monitor configuration to current setup in `~/.config/hypr/config/monitors.lua` according to docs.
+
+Set variable `PRIMARY_MONITOR` in `~/.config/hypr/config/variables.lua` if necessary.
 
 ## Setting up Kali VM
 
