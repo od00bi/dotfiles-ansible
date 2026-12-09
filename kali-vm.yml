@@ -1,0 +1,117 @@
+---
+- name: Configure Kali VirtualBox VM
+  hosts: localhost
+  vars:
+    # Leave empty to auto-detect a VM whose name contains "kali"
+    kali_vm_name: ""
+    kali_vm_cpus: 4
+    kali_vm_memory: 8192
+    # Leave empty to use the first available host-only interface
+    kali_hostonly_iface: ""
+    kali_shared_name: shared
+    kali_shared_host_path: "{{ lookup('env', 'HOME') }}/shared"
+    kali_shared_guest_path: /home/kali/shared
+  tasks:
+    - name: List VirtualBox VMs
+      ansible.builtin.command: vboxmanage list vms
+      register: vbox_vms
+      changed_when: false
+
+    - name: Detect Kali VM
+      ansible.builtin.set_fact:
+        kali_vm_name: "{{ vbox_vms.stdout | regex_findall('\"([^\"]*kali[^\"]*)\"') | first | default('', true) }}"
+      when: kali_vm_name | length == 0
+
+    - name: Ensure a Kali VM was found
+      ansible.builtin.assert:
+        that:
+          - kali_vm_name | length > 0
+        fail_msg: "No Kali VM found. Import it first or pass -e kali_vm_name=<name>."
+
+    - name: List VirtualBox host-only interfaces
+      ansible.builtin.command: vboxmanage list hostonlyifs
+      register: vbox_hostonlyifs
+      changed_when: false
+
+    - name: Create a host-only interface
+      ansible.builtin.command: vboxmanage hostonlyif create
+      when: "'Name:' not in vbox_hostonlyifs.stdout"
+
+    - name: Refresh host-only interfaces
+      ansible.builtin.command: vboxmanage list hostonlyifs
+      register: vbox_hostonlyifs
+      changed_when: false
+
+    - name: Select the first host-only interface
+      ansible.builtin.set_fact:
+        kali_hostonly_iface: "{{ vbox_hostonlyifs.stdout | regex_findall('(?m)^Name:\\s+(\\S+)') | first | default('', true) }}"
+      when: kali_hostonly_iface | length == 0
+
+    - name: Ensure the host-only interface exists
+      ansible.builtin.assert:
+        that:
+          - kali_hostonly_iface | length > 0
+          - "vbox_hostonlyifs.stdout is search('(?m)^Name:\\s+' ~ (kali_hostonly_iface | regex_escape) ~ '$')"
+        fail_msg: "Host-only interface '{{ kali_hostonly_iface }}' not found. Create one or pass -e kali_hostonly_iface=<name>."
+
+    - name: Create the shared folder on the host
+      ansible.builtin.file:
+        path: "{{ kali_shared_host_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Read current VM settings
+      ansible.builtin.command:
+        argv:
+          - vboxmanage
+          - showvminfo
+          - "{{ kali_vm_name }}"
+          - --machinereadable
+      register: vbox_vm_info
+      changed_when: false
+
+    - name: Set VM resources and host-only NIC
+      ansible.builtin.command:
+        argv:
+          - vboxmanage
+          - modifyvm
+          - "{{ kali_vm_name }}"
+          - --cpus
+          - "{{ kali_vm_cpus }}"
+          - --memory
+          - "{{ kali_vm_memory }}"
+          - --nic2
+          - hostonly
+          - --hostonlyadapter2
+          - "{{ kali_hostonly_iface }}"
+      when: >
+        (vbox_vm_info.stdout is not search('(?m)^cpus=' ~ kali_vm_cpus ~ '$'))
+        or (vbox_vm_info.stdout is not search('(?m)^memory=' ~ kali_vm_memory ~ '$'))
+        or (vbox_vm_info.stdout is not search('(?m)^nic2="hostonly"$'))
+        or (vbox_vm_info.stdout is not search('(?m)^hostonlyadapter2="' ~ (kali_hostonly_iface | regex_escape) ~ '"$'))
+
+    - name: Add the shared folder to the VM
+      ansible.builtin.command:
+        argv:
+          - vboxmanage
+          - sharedfolder
+          - add
+          - "{{ kali_vm_name }}"
+          - --name
+          - "{{ kali_shared_name }}"
+          - --hostpath
+          - "{{ kali_shared_host_path }}"
+          - --automount
+          - --auto-mount-point
+          - "{{ kali_shared_guest_path }}"
+      when: vbox_vm_info.stdout is not search('SharedFolderNameMachineMapping[0-9]+="' ~ (kali_shared_name | regex_escape) ~ '"')
+
+    - name: Copy the Kali playbook to the shared folder
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/kali.yml"
+        dest: "{{ kali_shared_host_path }}/kali.yml"
+        mode: "0644"
+    - name: Copy the tmux role to the shared folder
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/roles/tmux"
+        dest: "{{ kali_shared_host_path }}/roles/"
