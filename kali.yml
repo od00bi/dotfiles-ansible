@@ -27,6 +27,12 @@
         property: "/saver/enabled"
         value_type: "bool"
         value: "false"
+    - name: Open a tmux session from the terminal shortcut
+      community.general.xfconf:
+        channel: xfce4-keyboard-shortcuts
+        property: "/commands/custom/<Primary><Alt>t"
+        value_type: string
+        value: "qterminal -e tmux new-session"
     - name: Update & Upgrade
       ansible.builtin.apt:
         name: "*"
