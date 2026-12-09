@@ -18,3 +18,13 @@
   loop:
     - {src: "tmux.conf", dest: ".tmux.conf"}
     - {src: "tmux-snazzy.theme.conf", dest: ".tmux/tmux-snazzy.theme.conf"}
+- name: Check for installed tmux plugins
+  ansible.builtin.stat:
+    path: "~/.tmux/plugins/{{ item }}"
+  loop:
+    - vim-tmux-navigator
+    - tmux-yank
+  register: tmux_plugins
+- name: Install tmux plugins
+  ansible.builtin.command: "~/.tmux/plugins/tpm/bin/install_plugins"
+  when: tmux_plugins.results | selectattr('stat.exists', 'equalto', false) | list | length > 0
