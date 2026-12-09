@@ -49,3 +49,31 @@
         src: "cachyos/binds.lua"
         dest: "~/.config/hypr/config/binds.lua"
         backup: true
+    - name: Clone pomodoro plugin repo
+      ansible.builtin.git:
+        repo: "https://github.com/Adam-Gassem/pomodoro-heatmap.git"
+        dest: "~/.local/share/noctalia/plugins/pomodoro-heatmap"
+        update: true
+    - name: Read noctalia settings
+      ansible.builtin.slurp:
+        src: "~/.local/state/noctalia/settings.toml"
+      register: noctalia_state
+    - name: Enable noctalia plugin
+      ansible.builtin.command: "noctalia msg plugins enable adam-gassem/pomodoro-heatmap"
+      when: "'adam-gassem/pomodoro-heatmap' not in (noctalia_state.content | b64decode)"
+    - name: Add pomodoro widget to bar
+      ansible.builtin.replace:
+        path: "~/.config/noctalia/config.toml"
+        regexp: '^(center = \[)(?!.*"pomodoro-heatmap")(.*?)(\s*\])$'
+        replace: '\1\2, "pomodoro-heatmap"\3'
+    - name: Ensure pomodoro widget section exists
+      ansible.builtin.lineinfile:
+        path: "~/.config/noctalia/config.toml"
+        regexp: '^\[widget\.pomodoro-heatmap\]$'
+        line: "[widget.pomodoro-heatmap]"
+    - name: Add pomodoro widget config
+      ansible.builtin.lineinfile:
+        path: "~/.config/noctalia/config.toml"
+        regexp: '^type = "adam-gassem/pomodoro-heatmap:widget"$'
+        line: 'type = "adam-gassem/pomodoro-heatmap:widget"'
+        insertafter: '^\[widget\.pomodoro-heatmap\]$'
