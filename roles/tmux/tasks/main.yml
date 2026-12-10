@@ -23,7 +23,6 @@
     path: "~/.tmux/plugins/{{ item }}"
   loop:
     - vim-tmux-navigator
-    - tmux-yank
   register: tmux_plugins
 - name: Install tmux plugins
   ansible.builtin.command: "~/.tmux/plugins/tpm/bin/install_plugins"
